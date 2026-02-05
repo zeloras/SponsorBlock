@@ -11,13 +11,15 @@ interface BaseMessage {
 
 interface DefaultMessage {
     message:
-        "update"
+        | "update"
         | "sponsorStart"
         | "getChannelID"
         | "submitTimes"
         | "refreshSegments"
         | "closePopup"
-        | "getLogs";
+        | "getLogs"
+        | "getVideoDuration"
+        | "getTranscriptFromDOM";
 }
 
 interface IsInfoFoundMessage {
@@ -74,7 +76,25 @@ interface SetCurrentTabSkipProfileResponse {
     configID: ConfigurationID | null;
 }
 
-export type Message = BaseMessage & (DefaultMessage | IsInfoFoundMessage | SkipMessage | SubmitVoteMessage | HideSegmentMessage | CopyToClipboardMessage | ImportSegmentsMessage | KeyDownMessage | LoopChapterMessage | SetCurrentTabSkipProfileResponse);
+interface GetTranscriptMessage {
+    message: "getTranscriptFromDOM";
+    videoId: VideoID;
+}
+
+export type Message = BaseMessage &
+    (
+        | DefaultMessage
+        | IsInfoFoundMessage
+        | SkipMessage
+        | SubmitVoteMessage
+        | HideSegmentMessage
+        | CopyToClipboardMessage
+        | ImportSegmentsMessage
+        | KeyDownMessage
+        | LoopChapterMessage
+        | SetCurrentTabSkipProfileResponse
+        | GetTranscriptMessage
+    );
 
 export interface IsInfoFoundMessageResponse {
     found: boolean;
@@ -110,8 +130,25 @@ export interface LoopedChapterResponse {
     UUID: SegmentUUID;
 }
 
+export interface VideoDurationResponse {
+    duration: number;
+}
+
+export interface TranscriptSegment {
+    text: string;
+    start: number;
+    duration: number;
+}
+
+export interface TranscriptResponse {
+    success: boolean;
+    segments?: TranscriptSegment[];
+    videoId?: VideoID;
+    error?: string;
+}
+
 export type MessageResponse =
-    IsInfoFoundMessageResponse
+    | IsInfoFoundMessageResponse
     | GetVideoIdResponse
     | GetChannelIDResponse
     | SponsorStartResponse
@@ -121,15 +158,19 @@ export type MessageResponse =
     | ImportSegmentsResponse
     | RefreshSegmentsResponse
     | LogResponse
-    | LoopedChapterResponse;
+    | LoopedChapterResponse
+    | VideoDurationResponse
+    | TranscriptResponse;
 
-export type VoteResponse = {
-    status: number;
-    ok: boolean;
-    responseText: string;
-} | {
-    error: Error | string;
-};
+export type VoteResponse =
+    | {
+          status: number;
+          ok: boolean;
+          responseText: string;
+      }
+    | {
+          error: Error | string;
+      };
 
 interface ImportSegmentsResponse {
     importedSegments: SponsorTime[];
@@ -151,7 +192,7 @@ export interface TimeUpdateMessage {
 
 export type InfoUpdatedMessage = IsInfoFoundMessageResponse & {
     message: "infoUpdated";
-}
+};
 
 export interface VideoChangedPopupMessage {
     message: "videoChanged";
@@ -160,4 +201,7 @@ export interface VideoChangedPopupMessage {
     channelAuthor: string;
 }
 
-export type PopupMessage = TimeUpdateMessage | InfoUpdatedMessage | VideoChangedPopupMessage;
+export type PopupMessage =
+    | TimeUpdateMessage
+    | InfoUpdatedMessage
+    | VideoChangedPopupMessage;
