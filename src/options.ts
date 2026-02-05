@@ -1,5 +1,5 @@
 import * as React from "react";
-import { createRoot } from 'react-dom/client';
+import { createRoot } from "react-dom/client";
 
 import Config, { generateDebugDetails } from "./config";
 import * as invidiousList from "../ci/invidiouslist.json";
@@ -42,10 +42,13 @@ async function init() {
             menuItem = document.querySelector(`[data-for='behavior']`);
         menuItem.classList.add("selected");
     } else {
-        document.querySelector(`[data-for='behavior']`).classList.add("selected");
+        document
+            .querySelector(`[data-for='behavior']`)
+            .classList.add("selected");
     }
 
-    document.getElementById("version").innerText = "v. " + chrome.runtime.getManifest().version;
+    document.getElementById("version").innerText =
+        "v. " + chrome.runtime.getManifest().version;
 
     // Remove header if needed
     if (window.location.hash === "#embed") {
@@ -62,7 +65,9 @@ async function init() {
         Config.configSyncListeners.push(optionsConfigUpdateListener);
     }
 
-    if (!Config.configLocalListeners.includes(optionsLocalConfigUpdateListener)) {
+    if (
+        !Config.configLocalListeners.includes(optionsLocalConfigUpdateListener)
+    ) {
         Config.configLocalListeners.push(optionsLocalConfigUpdateListener);
     }
 
@@ -75,28 +80,41 @@ async function init() {
     if (Config.config.prideTheme) {
         document.documentElement.setAttribute("data-theme", "pride");
 
-        (document.getElementById("title-bar-logo") as HTMLImageElement).src = "../icons/sb-pride.png";
+        (document.getElementById("title-bar-logo") as HTMLImageElement).src =
+            "../icons/sb-pride.png";
     }
 
     const donate = document.getElementById("sbDonate");
-    donate.addEventListener("click", () => Config.config.donateClicked = Config.config.donateClicked + 1);
+    donate.addEventListener(
+        "click",
+        () => (Config.config.donateClicked = Config.config.donateClicked + 1),
+    );
     if (!showDonationLink()) {
         donate.classList.add("hidden");
     }
 
     // DeArrow promotion
-    if (Config.config.showNewFeaturePopups && Config.config.showUpsells && Config.config.showDeArrowInSettings) {
+    if (
+        Config.config.showNewFeaturePopups &&
+        Config.config.showUpsells &&
+        Config.config.showDeArrowInSettings
+    ) {
         isDeArrowInstalled().then((installed) => {
             if (!installed) {
-                const deArrowPromotion = document.getElementById("deArrowPromotion");
+                const deArrowPromotion =
+                    document.getElementById("deArrowPromotion");
                 deArrowPromotion.classList.remove("hidden");
 
-                deArrowPromotion.addEventListener("click", () => Config.config.showDeArrowPromotion = false);
+                deArrowPromotion.addEventListener(
+                    "click",
+                    () => (Config.config.showDeArrowPromotion = false),
+                );
 
-                const closeButton = deArrowPromotion.querySelector(".close-button");
+                const closeButton =
+                    deArrowPromotion.querySelector(".close-button");
                 closeButton.addEventListener("click", (e) => {
                     e.preventDefault();
-                    
+
                     deArrowPromotion.classList.add("hidden");
                     Config.config.showDeArrowPromotion = false;
                     Config.config.showDeArrowInSettings = false;
@@ -105,7 +123,9 @@ async function init() {
         });
     }
 
-    const skipToHighlightKeybind = document.querySelector(`[data-sync="skipToHighlightKeybind"] .optionLabel`) as HTMLElement;
+    const skipToHighlightKeybind = document.querySelector(
+        `[data-sync="skipToHighlightKeybind"] .optionLabel`,
+    ) as HTMLElement;
     skipToHighlightKeybind.innerText = `${chrome.i18n.getMessage("skip_to_category").replace("{0}", chrome.i18n.getMessage("category_poi_highlight")).replace("?", "")}:`;
 
     // Set all of the toggle options to the correct option
@@ -113,29 +133,52 @@ async function init() {
     const optionsElements = optionsContainer.querySelectorAll("*");
 
     for (let i = 0; i < optionsElements.length; i++) {
-        const dependentOnName = optionsElements[i].getAttribute("data-dependent-on");
-        const dependentOn = optionsContainer.querySelector(`[data-sync='${dependentOnName}']`);
+        const dependentOnName =
+            optionsElements[i].getAttribute("data-dependent-on");
+        const dependentOn = optionsContainer.querySelector(
+            `[data-sync='${dependentOnName}']`,
+        );
         let isDependentOnReversed = false;
         if (dependentOn)
-            isDependentOnReversed = dependentOn.getAttribute("data-toggle-type") === "reverse" || optionsElements[i].getAttribute("data-dependent-on-inverted") === "true";
+            isDependentOnReversed =
+                dependentOn.getAttribute("data-toggle-type") === "reverse" ||
+                optionsElements[i].getAttribute(
+                    "data-dependent-on-inverted",
+                ) === "true";
 
-        if (await shouldHideOption(optionsElements[i]) || (dependentOn && (isDependentOnReversed ? Config.config[dependentOnName] : !Config.config[dependentOnName]))) {
+        if (
+            (await shouldHideOption(optionsElements[i])) ||
+            (dependentOn &&
+                (isDependentOnReversed
+                    ? Config.config[dependentOnName]
+                    : !Config.config[dependentOnName]))
+        ) {
             optionsElements[i].classList.add("hidden", "hiding");
             if (!dependentOn) {
-                if (optionsElements[i].getAttribute("data-no-safari") === "true" && optionsElements[i].id === "support-invidious") {
+                if (
+                    optionsElements[i].getAttribute("data-no-safari") ===
+                        "true" &&
+                    optionsElements[i].id === "support-invidious"
+                ) {
                     // Put message about being disabled on safari
                     const infoBox = document.createElement("div");
-                    infoBox.innerText = chrome.i18n.getMessage("invidiousDisabledSafari");
-                    
+                    infoBox.innerText = chrome.i18n.getMessage(
+                        "invidiousDisabledSafari",
+                    );
+
                     const link = document.createElement("a");
                     link.style.display = "block";
-                    const url = "https://bugs.webkit.org/show_bug.cgi?id=290508";
+                    const url =
+                        "https://bugs.webkit.org/show_bug.cgi?id=290508";
                     link.href = url;
                     link.innerText = url;
 
                     infoBox.appendChild(link);
 
-                    optionsElements[i].parentElement.insertBefore(infoBox, optionsElements[i].nextSibling);
+                    optionsElements[i].parentElement.insertBefore(
+                        infoBox,
+                        optionsElements[i].nextSibling,
+                    );
                 }
 
                 continue;
@@ -149,13 +192,19 @@ async function init() {
                 const optionResult = Config.config[option];
 
                 const checkbox = optionsElements[i].querySelector("input");
-                const reverse = optionsElements[i].getAttribute("data-toggle-type") === "reverse";
+                const reverse =
+                    optionsElements[i].getAttribute("data-toggle-type") ===
+                    "reverse";
 
-                const confirmMessage = optionsElements[i].getAttribute("data-confirm-message");
-                const confirmOnTrue = optionsElements[i].getAttribute("data-confirm-on") !== "false";
+                const confirmMessage = optionsElements[i].getAttribute(
+                    "data-confirm-message",
+                );
+                const confirmOnTrue =
+                    optionsElements[i].getAttribute("data-confirm-on") !==
+                    "false";
 
                 if (optionResult != undefined)
-                    checkbox.checked =  reverse ? !optionResult : optionResult;
+                    checkbox.checked = reverse ? !optionResult : optionResult;
 
                 // See if anything extra should be run first time
                 switch (option) {
@@ -167,13 +216,19 @@ async function init() {
                 // Add click listener
                 checkbox.addEventListener("click", async () => {
                     // Confirm if required
-                    if (confirmMessage && ((confirmOnTrue && checkbox.checked) || (!confirmOnTrue && !checkbox.checked))
-                            && !confirm(chrome.i18n.getMessage(confirmMessage))){
+                    if (
+                        confirmMessage &&
+                        ((confirmOnTrue && checkbox.checked) ||
+                            (!confirmOnTrue && !checkbox.checked)) &&
+                        !confirm(chrome.i18n.getMessage(confirmMessage))
+                    ) {
                         checkbox.checked = !checkbox.checked;
                         return;
                     }
 
-                    Config.config[option] = reverse ? !checkbox.checked : checkbox.checked;
+                    Config.config[option] = reverse
+                        ? !checkbox.checked
+                        : checkbox.checked;
 
                     // See if anything extra must be run
                     switch (option) {
@@ -185,31 +240,54 @@ async function init() {
                                 // Enable the notice
                                 Config.config["dontShowNotice"] = false;
 
-                                const showNoticeSwitch = <HTMLInputElement> document.querySelector("[data-sync='dontShowNotice'] > div > label > input");
+                                const showNoticeSwitch = <HTMLInputElement>(
+                                    document.querySelector(
+                                        "[data-sync='dontShowNotice'] > div > label > input",
+                                    )
+                                );
                                 showNoticeSwitch.checked = true;
                             }
                             break;
                         case "showDonationLink":
                             if (checkbox.checked)
-                                document.getElementById("sbDonate").classList.add("hidden");
+                                document
+                                    .getElementById("sbDonate")
+                                    .classList.add("hidden");
                             else
-                                document.getElementById("sbDonate").classList.remove("hidden");
+                                document
+                                    .getElementById("sbDonate")
+                                    .classList.remove("hidden");
                             break;
                         case "darkMode":
                             if (checkbox.checked) {
-                                document.documentElement.setAttribute("data-theme", "dark");
+                                document.documentElement.setAttribute(
+                                    "data-theme",
+                                    "dark",
+                                );
                             } else {
-                                document.documentElement.setAttribute("data-theme", "light");
+                                document.documentElement.setAttribute(
+                                    "data-theme",
+                                    "light",
+                                );
                             }
                             break;
                         case "prideTheme":
                             if (checkbox.checked) {
-                                document.documentElement.setAttribute("data-theme", "pride");
+                                document.documentElement.setAttribute(
+                                    "data-theme",
+                                    "pride",
+                                );
                             } else {
                                 if (Config.config.darkMode) {
-                                    document.documentElement.setAttribute("data-theme", "dark");
+                                    document.documentElement.setAttribute(
+                                        "data-theme",
+                                        "dark",
+                                    );
                                 } else {
-                                    document.documentElement.setAttribute("data-theme", "light");
+                                    document.documentElement.setAttribute(
+                                        "data-theme",
+                                        "light",
+                                    );
                                 }
                             }
                             break;
@@ -221,24 +299,43 @@ async function init() {
                     }
 
                     // If other options depend on this, hide/show them
-                    const dependents = optionsContainer.querySelectorAll(`[data-dependent-on='${option}']`);
+                    const dependents = optionsContainer.querySelectorAll(
+                        `[data-dependent-on='${option}']`,
+                    );
                     for (let j = 0; j < dependents.length; j++) {
-                        const disableWhenChecked = dependents[j].getAttribute("data-dependent-on-inverted") === "true";
-                        if (!await shouldHideOption(dependents[j]) && (!disableWhenChecked && checkbox.checked || disableWhenChecked && !checkbox.checked)) {
+                        const disableWhenChecked =
+                            dependents[j].getAttribute(
+                                "data-dependent-on-inverted",
+                            ) === "true";
+                        if (
+                            !(await shouldHideOption(dependents[j])) &&
+                            ((!disableWhenChecked && checkbox.checked) ||
+                                (disableWhenChecked && !checkbox.checked))
+                        ) {
                             dependents[j].classList.remove("hidden");
-                            setTimeout(() => dependents[j].classList.remove("hiding"), 1);
+                            setTimeout(
+                                () => dependents[j].classList.remove("hiding"),
+                                1,
+                            );
                         } else {
                             dependents[j].classList.add("hiding");
-                            setTimeout(() => dependents[j].classList.add("hidden"), 400);
+                            setTimeout(
+                                () => dependents[j].classList.add("hidden"),
+                                400,
+                            );
                         }
                     }
                 });
                 break;
             }
             case "text-change": {
-                const textChangeInput = <HTMLInputElement> optionsElements[i].querySelector(".option-text-box");
+                const textChangeInput = <HTMLInputElement>(
+                    optionsElements[i].querySelector(".option-text-box")
+                );
 
-                const textChangeSetButton = <HTMLElement> optionsElements[i].querySelector(".text-change-set");
+                const textChangeSetButton = <HTMLElement>(
+                    optionsElements[i].querySelector(".text-change-set")
+                );
 
                 textChangeInput.value = Config.config[option];
 
@@ -246,7 +343,9 @@ async function init() {
                     // See if anything extra must be done
                     switch (option) {
                         case "serverAddress": {
-                            const result = validateServerAddress(textChangeInput.value);
+                            const result = validateServerAddress(
+                                textChangeInput.value,
+                            );
 
                             if (result !== null) {
                                 textChangeInput.value = result;
@@ -256,12 +355,19 @@ async function init() {
 
                             // Permission needed on Firefox
                             if (isFirefoxOrSafari()) {
-                                const permissionSuccess = await new Promise((resolve) => {
-                                    chrome.permissions.request({
-                                        origins: [textChangeInput.value + "/"],
-                                        permissions: []
-                                    }, resolve);
-                                });
+                                const permissionSuccess = await new Promise(
+                                    (resolve) => {
+                                        chrome.permissions.request(
+                                            {
+                                                origins: [
+                                                    textChangeInput.value + "/",
+                                                ],
+                                                permissions: [],
+                                            },
+                                            resolve,
+                                        );
+                                    },
+                                );
 
                                 if (!permissionSuccess) return;
                             }
@@ -274,9 +380,12 @@ async function init() {
                 });
 
                 // Reset to the default if needed
-                const textChangeResetButton = <HTMLElement> optionsElements[i].querySelector(".text-change-reset");
+                const textChangeResetButton = <HTMLElement>(
+                    optionsElements[i].querySelector(".text-change-reset")
+                );
                 textChangeResetButton.addEventListener("click", () => {
-                    if (!confirm(chrome.i18n.getMessage("areYouSureReset"))) return;
+                    if (!confirm(chrome.i18n.getMessage("areYouSureReset")))
+                        return;
 
                     Config.config[option] = Config.syncDefaults[option];
 
@@ -286,32 +395,51 @@ async function init() {
                 break;
             }
             case "private-text-change": {
-                const button = optionsElements[i].querySelector(".trigger-button");
-                button.addEventListener("click", () => activatePrivateTextChange(<HTMLElement> optionsElements[i]));
+                const button =
+                    optionsElements[i].querySelector(".trigger-button");
+                button.addEventListener("click", () =>
+                    activatePrivateTextChange(<HTMLElement>optionsElements[i]),
+                );
 
-                if (option == "*")  {
-                    const downloadButton = optionsElements[i].querySelector(".download-button");
-                    downloadButton.addEventListener("click", () => downloadConfig(optionsElements[i]));
+                if (option == "*") {
+                    const downloadButton =
+                        optionsElements[i].querySelector(".download-button");
+                    downloadButton.addEventListener("click", () =>
+                        downloadConfig(optionsElements[i]),
+                    );
 
-                    const uploadButton = optionsElements[i].querySelector(".upload-button");
-                    uploadButton.addEventListener("change", (e) => uploadConfig(e, optionsElements[i] as HTMLElement));
+                    const uploadButton =
+                        optionsElements[i].querySelector(".upload-button");
+                    uploadButton.addEventListener("change", (e) =>
+                        uploadConfig(e, optionsElements[i] as HTMLElement),
+                    );
                 }
 
-                const privateTextChangeOption = optionsElements[i].getAttribute("data-sync");
+                const privateTextChangeOption =
+                    optionsElements[i].getAttribute("data-sync");
                 // See if anything extra must be done
                 switch (privateTextChangeOption) {
                     case "invidiousInstances":
-                        invidiousInstanceAddInit(<HTMLElement> optionsElements[i], privateTextChangeOption);
+                        invidiousInstanceAddInit(
+                            <HTMLElement>optionsElements[i],
+                            privateTextChangeOption,
+                        );
                 }
 
                 break;
             }
             case "button-press": {
-                const actionButton = optionsElements[i].querySelector(".trigger-button");
-                const confirmMessage = optionsElements[i].getAttribute("data-confirm-message");
+                const actionButton =
+                    optionsElements[i].querySelector(".trigger-button");
+                const confirmMessage = optionsElements[i].getAttribute(
+                    "data-confirm-message",
+                );
 
                 actionButton.addEventListener("click", () => {
-                    if (confirmMessage !== null && !confirm(chrome.i18n.getMessage(confirmMessage))) {
+                    if (
+                        confirmMessage !== null &&
+                        !confirm(chrome.i18n.getMessage(confirmMessage))
+                    ) {
                         return;
                     }
                     switch (optionsElements[i].getAttribute("data-sync")) {
@@ -328,12 +456,16 @@ async function init() {
                 break;
             }
             case "keybind-change": {
-                const root = createRoot(optionsElements[i].querySelector("div"));
-                root.render(React.createElement(KeybindComponent, {option: option}));
+                const root = createRoot(
+                    optionsElements[i].querySelector("div"),
+                );
+                root.render(
+                    React.createElement(KeybindComponent, { option: option }),
+                );
                 break;
             }
             case "display": {
-                updateDisplayElement(<HTMLElement> optionsElements[i])
+                updateDisplayElement(<HTMLElement>optionsElements[i]);
                 break;
             }
             case "number-change": {
@@ -354,7 +486,9 @@ async function init() {
             }
             case "selector": {
                 const configValue = Config.config[option];
-                const selectorElement = optionsElements[i].querySelector(".selector-element") as HTMLSelectElement;
+                const selectorElement = optionsElements[i].querySelector(
+                    ".selector-element",
+                ) as HTMLSelectElement;
                 selectorElement.value = configValue;
 
                 selectorElement.addEventListener("change", () => {
@@ -363,6 +497,7 @@ async function init() {
 
                     Config.config[option] = value;
                 });
+
                 break;
             }
             case "react-CategoryChooserComponent":
@@ -372,7 +507,9 @@ async function init() {
                 new AdvancedSkipOptions(optionsElements[i]);
                 break;
             case "react-UnsubmittedVideosComponent":
-                unsubmittedVideos.push(new UnsubmittedVideos(optionsElements[i]));
+                unsubmittedVideos.push(
+                    new UnsubmittedVideos(optionsElements[i]),
+                );
                 break;
         }
     }
@@ -390,8 +527,14 @@ async function init() {
 
             createStickyHeader();
 
-            document.querySelectorAll(".tab-heading").forEach(element => { element.classList.remove("selected"); });
-            optionsContainer.querySelectorAll(".option-group").forEach(element => { element.classList.add("hidden"); });
+            document.querySelectorAll(".tab-heading").forEach((element) => {
+                element.classList.remove("selected");
+            });
+            optionsContainer
+                .querySelectorAll(".option-group")
+                .forEach((element) => {
+                    element.classList.add("hidden");
+                });
 
             tabElements[i].classList.add("selected");
             document.getElementById(tabFor).classList.remove("hidden");
@@ -407,9 +550,13 @@ function createStickyHeader() {
     const container = document.getElementById("options-container");
     const options = document.getElementById("options");
 
-    if (!embed && window.pageYOffset > 90 && (window.innerHeight <= 770 || window.innerWidth <= 1200)) {
+    if (
+        !embed &&
+        window.pageYOffset > 90 &&
+        (window.innerHeight <= 770 || window.innerWidth <= 1200)
+    ) {
         if (!container.classList.contains("sticky")) {
-            options.style.marginTop = options.offsetTop.toString()+"px";
+            options.style.marginTop = options.offsetTop.toString() + "px";
             container.classList.add("sticky");
         }
     } else {
@@ -424,8 +571,12 @@ function createStickyHeader() {
  * @param {String} element
  */
 async function shouldHideOption(element: Element): Promise<boolean> {
-    return (element.getAttribute("data-private-only") === "true" && !(await isIncognitoAllowed()))
-            || (element.getAttribute("data-no-safari") === "true" && navigator.vendor === "Apple Computer, Inc.");
+    return (
+        (element.getAttribute("data-private-only") === "true" &&
+            !(await isIncognitoAllowed())) ||
+        (element.getAttribute("data-no-safari") === "true" &&
+            navigator.vendor === "Apple Computer, Inc.")
+    );
 }
 
 /**
@@ -438,7 +589,7 @@ function optionsConfigUpdateListener() {
     for (let i = 0; i < optionsElements.length; i++) {
         switch (optionsElements[i].getAttribute("data-type")) {
             case "display":
-                updateDisplayElement(<HTMLElement> optionsElements[i])
+                updateDisplayElement(<HTMLElement>optionsElements[i]);
                 break;
         }
     }
@@ -458,21 +609,22 @@ function optionsLocalConfigUpdateListener(changes: StorageChangesObject) {
  * @param element
  */
 function updateDisplayElement(element: HTMLElement) {
-    const displayOption = element.getAttribute("data-sync")
+    const displayOption = element.getAttribute("data-sync");
     const displayText = Config.config[displayOption];
     element.innerText = displayText;
 
     // See if anything extra must be run
     switch (displayOption) {
         case "invidiousInstances": {
-            element.innerText = displayText.join(', ');
+            element.innerText = displayText.join(", ");
             let allEquals = displayText.length == invidiousList.length;
             for (let i = 0; i < invidiousList.length && allEquals; i++) {
-                if (displayText[i] != invidiousList[i])
-                    allEquals = false;
+                if (displayText[i] != invidiousList[i]) allEquals = false;
             }
             if (!allEquals) {
-                const resetButton = element.parentElement.querySelector(".invidious-instance-reset");
+                const resetButton = element.parentElement.querySelector(
+                    ".invidious-instance-reset",
+                );
                 resetButton.classList.remove("hidden");
             }
             break;
@@ -487,14 +639,18 @@ function updateDisplayElement(element: HTMLElement) {
  * @param option
  */
 function invidiousInstanceAddInit(element: HTMLElement, option: string) {
-    const textBox = <HTMLInputElement> element.querySelector(".option-text-box");
+    const textBox = <HTMLInputElement>element.querySelector(".option-text-box");
     const button = element.querySelector(".trigger-button");
 
     const setButton = element.querySelector(".text-change-set");
     const cancelButton = element.querySelector(".text-change-reset");
     const resetButton = element.querySelector(".invidious-instance-reset");
-    setButton.addEventListener("click", async function() {
-        if (textBox.value == "" || textBox.value.includes("/") || textBox.value.includes("http")) {
+    setButton.addEventListener("click", async function () {
+        if (
+            textBox.value == "" ||
+            textBox.value.includes("/") ||
+            textBox.value.includes("http")
+        ) {
             alert(chrome.i18n.getMessage("addInvidiousInstanceError"));
         } else {
             // Add this
@@ -510,7 +666,9 @@ function invidiousInstanceAddInit(element: HTMLElement, option: string) {
 
             Config.config[option] = instanceList;
 
-            const checkbox = <HTMLInputElement> document.querySelector("#support-invidious input");
+            const checkbox = <HTMLInputElement>(
+                document.querySelector("#support-invidious input")
+            );
             checkbox.checked = true;
 
             invidiousOnClick(checkbox, "supportInvidious");
@@ -519,18 +677,20 @@ function invidiousInstanceAddInit(element: HTMLElement, option: string) {
 
             // Hide this section again
             textBox.value = "";
-            element.querySelector(".option-hidden-section").classList.add("hidden");
+            element
+                .querySelector(".option-hidden-section")
+                .classList.add("hidden");
             button.classList.remove("disabled");
         }
     });
 
-    cancelButton.addEventListener("click", async function() {
+    cancelButton.addEventListener("click", async function () {
         textBox.value = "";
         element.querySelector(".option-hidden-section").classList.add("hidden");
         button.classList.remove("disabled");
     });
 
-    resetButton.addEventListener("click", function() {
+    resetButton.addEventListener("click", function () {
         if (confirm(chrome.i18n.getMessage("resetInvidiousInstanceAlert"))) {
             // Set to CI populated list
             Config.config[option] = invidiousList;
@@ -561,8 +721,14 @@ function invidiousInit(checkbox: HTMLInputElement, option: string) {
  * @param checkbox
  * @param option
  */
-async function invidiousOnClick(checkbox: HTMLInputElement, option: string): Promise<void> {
-    const enabled = await utils.applyInvidiousPermissions(checkbox.checked, option);
+async function invidiousOnClick(
+    checkbox: HTMLInputElement,
+    option: string,
+): Promise<void> {
+    const enabled = await utils.applyInvidiousPermissions(
+        checkbox.checked,
+        option,
+    );
     checkbox.checked = enabled;
 }
 
@@ -577,14 +743,16 @@ function activatePrivateTextChange(element: HTMLElement) {
 
     button.classList.add("disabled");
 
-    const textBox = <HTMLInputElement> element.querySelector(".option-text-box");
+    const textBox = <HTMLInputElement>element.querySelector(".option-text-box");
     const option = element.getAttribute("data-sync");
     const optionType = element.getAttribute("data-sync-type");
 
     // See if anything extra must be done
     switch (option) {
         case "invidiousInstances":
-            element.querySelector(".option-hidden-section").classList.remove("hidden");
+            element
+                .querySelector(".option-hidden-section")
+                .classList.remove("hidden");
             return;
     }
 
@@ -614,15 +782,20 @@ function activatePrivateTextChange(element: HTMLElement) {
             if (Config.config[option]) {
                 asyncRequestToServer("GET", "/api/userInfo", {
                     publicUserID: getHash(Config.config[option]),
-                    values: ["warnings", "banned"]
-                }).then((result) => {
-                    const userInfo = JSON.parse(result.responseText);
-                    if (userInfo.warnings > 0 || userInfo.banned) {
-                        setButton.classList.add("hidden");
-                    }
-                }).catch(e => {
-                    console.error("[SB] Caught error while fetching user info for the new user ID", e)
-                });
+                    values: ["warnings", "banned"],
+                })
+                    .then((result) => {
+                        const userInfo = JSON.parse(result.responseText);
+                        if (userInfo.warnings > 0 || userInfo.banned) {
+                            setButton.classList.add("hidden");
+                        }
+                    })
+                    .catch((e) => {
+                        console.error(
+                            "[SB] Caught error while fetching user info for the new user ID",
+                            e,
+                        );
+                    });
             }
 
             break;
@@ -639,12 +812,19 @@ function activatePrivateTextChange(element: HTMLElement) {
  * @param value new text
  * @param callbackOnError function to run if confirmMessage was denied
  */
-async function setTextOption(option: string, element: HTMLElement, value: string, callbackOnError?: () => void) {
+async function setTextOption(
+    option: string,
+    element: HTMLElement,
+    value: string,
+    callbackOnError?: () => void,
+) {
     const confirmMessage = element.getAttribute("data-confirm-message");
     const optionType = element.getAttribute("data-sync-type");
 
-    if (confirmMessage === null || confirm(chrome.i18n.getMessage(confirmMessage))) {
-
+    if (
+        confirmMessage === null ||
+        confirm(chrome.i18n.getMessage(confirmMessage))
+    ) {
         // See if anything extra must be done
         switch (option) {
             case "*":
@@ -659,7 +839,11 @@ async function setTextOption(option: string, element: HTMLElement, value: string
                     }
 
                     if (optionType !== "local" && newConfig.supportInvidious) {
-                        const checkbox = <HTMLInputElement> document.querySelector("#support-invidious > div > label > input");
+                        const checkbox = <HTMLInputElement>(
+                            document.querySelector(
+                                "#support-invidious > div > label > input",
+                            )
+                        );
 
                         checkbox.checked = true;
                         await invidiousOnClick(checkbox, "supportInvidious");
@@ -667,7 +851,9 @@ async function setTextOption(option: string, element: HTMLElement, value: string
 
                     setTimeout(() => window.location.reload(), 200);
                 } catch (e) {
-                    alert(chrome.i18n.getMessage("incorrectlyFormattedOptions"));
+                    alert(
+                        chrome.i18n.getMessage("incorrectlyFormattedOptions"),
+                    );
                 }
 
                 break;
@@ -675,8 +861,7 @@ async function setTextOption(option: string, element: HTMLElement, value: string
                 Config.config[option] = value;
         }
     } else {
-        if (typeof callbackOnError == "function")
-            callbackOnError();
+        if (typeof callbackOnError == "function") callbackOnError();
     }
 }
 
@@ -684,10 +869,26 @@ function downloadConfig(element: Element) {
     const optionType = element.getAttribute("data-sync-type");
 
     const file = document.createElement("a");
-    const jsonData = JSON.parse(JSON.stringify(optionType === "local" ? Config.cachedLocalStorage : Config.cachedSyncConfig));
-    const dateTimeString = new Date().toJSON().replace("T", "_").replace(/:/g, ".").replace(/.\d+Z/g, "")
-    file.setAttribute("href", `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify(jsonData))}`);
-    file.setAttribute("download", `SponsorBlock${optionType === "local" ? "OtherData" : "Config"}_${dateTimeString}.json`);
+    const jsonData = JSON.parse(
+        JSON.stringify(
+            optionType === "local"
+                ? Config.cachedLocalStorage
+                : Config.cachedSyncConfig,
+        ),
+    );
+    const dateTimeString = new Date()
+        .toJSON()
+        .replace("T", "_")
+        .replace(/:/g, ".")
+        .replace(/.\d+Z/g, "");
+    file.setAttribute(
+        "href",
+        `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify(jsonData))}`,
+    );
+    file.setAttribute(
+        "download",
+        `SponsorBlock${optionType === "local" ? "OtherData" : "Config"}_${dateTimeString}.json`,
+    );
     document.body.append(file);
     file.click();
     file.remove();
@@ -698,7 +899,7 @@ function uploadConfig(e: Event, element: HTMLElement) {
     if (target.files.length == 1) {
         const file = target.files[0];
         const reader = new FileReader();
-        reader.onload = function(ev) {
+        reader.onload = function (ev) {
             setTextOption("*", element, ev.target.result as string, () => {
                 target.value = null;
             });
@@ -720,8 +921,7 @@ function validateServerAddress(input: string): string {
     input = input.replace(/\/+$/, "");
 
     // If it isn't HTTP protocol
-    if ((!input.startsWith("https://") && !input.startsWith("http://"))) {
-
+    if (!input.startsWith("https://") && !input.startsWith("http://")) {
         alert(chrome.i18n.getMessage("customAddressError"));
 
         return null;
@@ -732,15 +932,18 @@ function validateServerAddress(input: string): string {
 
 function copyDebugOutputToClipboard() {
     // Copy object to clipboard
-    navigator.clipboard.writeText(generateDebugDetails())
-    .then(() => {
-        alert(chrome.i18n.getMessage("copyDebugInformationComplete"));
-    })
-    .catch(() => {
-        alert(chrome.i18n.getMessage("copyDebugInformationFailed"));
-    });
+    navigator.clipboard
+        .writeText(generateDebugDetails())
+        .then(() => {
+            alert(chrome.i18n.getMessage("copyDebugInformationComplete"));
+        })
+        .catch(() => {
+            alert(chrome.i18n.getMessage("copyDebugInformationFailed"));
+        });
 }
 
 function isIncognitoAllowed(): Promise<boolean> {
-    return new Promise((resolve) => chrome.extension.isAllowedIncognitoAccess(resolve));
+    return new Promise((resolve) =>
+        chrome.extension.isAllowedIncognitoAccess(resolve),
+    );
 }

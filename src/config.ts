@@ -1,9 +1,25 @@
 import * as CompileConfig from "../config.json";
 import * as invidiousList from "../ci/invidiouslist.json";
-import { Category, CategorySelection, CategorySkipOption, NoticeVisibilityMode, PreviewBarOption, SponsorHideType, SponsorTime, VideoID, SegmentListDefaultTab } from "./types";
+import {
+    Category,
+    CategorySelection,
+    CategorySkipOption,
+    NoticeVisibilityMode,
+    PreviewBarOption,
+    SponsorHideType,
+    SponsorTime,
+    VideoID,
+    SegmentListDefaultTab,
+} from "./types";
 import { Keybind, keybindEquals, ProtoConfig } from "../maze-utils/src/config";
 import type { HashedValue } from "../maze-utils/src/hash";
-import { AdvancedSkipCheck, AdvancedSkipPredicate, AdvancedSkipRule, Permission, PredicateOperator } from "./utils/skipRule.type";
+import {
+    AdvancedSkipCheck,
+    AdvancedSkipPredicate,
+    AdvancedSkipRule,
+    Permission,
+    PredicateOperator,
+} from "./utils/skipRule.type";
 
 interface SBConfig {
     userID: string;
@@ -81,12 +97,25 @@ interface SBConfig {
     hideSegmentCreationInPopup: boolean;
     prideTheme: boolean;
 
+    // AI segment generation settings
+    aiSegmentGenerationEnabled: boolean;
+    geminiApiKey: string;
+    geminiModel: string;
+    aiSegmentPrompt: string;
+
+    // YouTube transcript DOM selectors (can be customized if YouTube changes design)
+    transcriptButtonSelector: string;
+    transcriptContainerSelector: string;
+    transcriptSegmentSelector: string;
+    transcriptTimestampSelector: string;
+    transcriptTextSelector: string;
+
     // Used to cache calculated text color info
     categoryPillColors: {
         [key in Category]: {
             lastColor: string;
             textColor: string;
-        }
+        };
     };
 
     skipKeybind: Keybind;
@@ -115,29 +144,32 @@ interface SBConfig {
     // Preview bar
     barTypes: {
         "preview-chooseACategory": PreviewBarOption;
-        "sponsor": PreviewBarOption;
+        sponsor: PreviewBarOption;
         "preview-sponsor": PreviewBarOption;
-        "selfpromo": PreviewBarOption;
+        selfpromo: PreviewBarOption;
         "preview-selfpromo": PreviewBarOption;
-        "exclusive_access": PreviewBarOption;
-        "interaction": PreviewBarOption;
+        exclusive_access: PreviewBarOption;
+        interaction: PreviewBarOption;
         "preview-interaction": PreviewBarOption;
-        "intro": PreviewBarOption;
+        intro: PreviewBarOption;
         "preview-intro": PreviewBarOption;
-        "outro": PreviewBarOption;
+        outro: PreviewBarOption;
         "preview-outro": PreviewBarOption;
-        "preview": PreviewBarOption;
+        preview: PreviewBarOption;
         "preview-preview": PreviewBarOption;
-        "music_offtopic": PreviewBarOption;
+        music_offtopic: PreviewBarOption;
         "preview-music_offtopic": PreviewBarOption;
-        "poi_highlight": PreviewBarOption;
+        poi_highlight: PreviewBarOption;
         "preview-poi_highlight": PreviewBarOption;
-        "filler": PreviewBarOption;
+        filler: PreviewBarOption;
         "preview-filler": PreviewBarOption;
     };
 }
 
-export type VideoDownvotes = { segments: { uuid: HashedValue; hidden: SponsorHideType }[]; lastAccess: number };
+export type VideoDownvotes = {
+    segments: { uuid: HashedValue; hidden: SponsorHideType }[];
+    lastAccess: number;
+};
 
 export type ConfigurationID = string & { __configurationID: never };
 
@@ -178,7 +210,7 @@ class ConfigClass extends ProtoConfig<SBConfig, SBStorage> {
             userID: this.config.userID,
             minutesSaved: this.config.minutesSaved,
             skipCount: this.config.skipCount,
-            sponsorTimesContributed: this.config.sponsorTimesContributed
+            sponsorTimesContributed: this.config.sponsorTimesContributed,
         });
 
         chrome.storage.local.set({
@@ -188,7 +220,11 @@ class ConfigClass extends ProtoConfig<SBConfig, SBStorage> {
 }
 
 function migrateOldSyncFormats(config: SBConfig, local: SBStorage) {
-    if (local["skipRules"] && local["skipRules"].length !== 0 && local["skipRules"][0]["rules"]) {
+    if (
+        local["skipRules"] &&
+        local["skipRules"].length !== 0 &&
+        local["skipRules"][0]["rules"]
+    ) {
         const output: AdvancedSkipRule[] = [];
 
         for (const rule of local["skipRules"]) {
@@ -197,7 +233,7 @@ function migrateOldSyncFormats(config: SBConfig, local: SBStorage) {
             if (rules.length !== 0) {
                 let predicate: AdvancedSkipPredicate = {
                     kind: "check",
-                    ...rules[0] as AdvancedSkipCheck,
+                    ...(rules[0] as AdvancedSkipCheck),
                 };
 
                 for (let i = 1; i < rules.length; i++) {
@@ -207,7 +243,7 @@ function migrateOldSyncFormats(config: SBConfig, local: SBStorage) {
                         left: predicate,
                         right: {
                             kind: "check",
-                            ...rules[i] as AdvancedSkipCheck,
+                            ...(rules[i] as AdvancedSkipCheck),
                         },
                     };
                 }
@@ -228,23 +264,26 @@ function migrateOldSyncFormats(config: SBConfig, local: SBStorage) {
     if (config["whitelistedChannels"]) {
         // convert to skipProfiles
         const whitelistedChannels = config["whitelistedChannels"] as string[];
-        const skipProfileID: ConfigurationID = "default-whitelist" as ConfigurationID;
+        const skipProfileID: ConfigurationID =
+            "default-whitelist" as ConfigurationID;
 
         local.skipProfiles[skipProfileID] = {
             name: chrome.i18n.getMessage("WhitelistedChannels"),
             categorySelections: config.categorySelections
-                .filter((s) => !["exclusive_access", "chapter"].includes(s.name))
-                .map(s => ({
+                .filter(
+                    (s) => !["exclusive_access", "chapter"].includes(s.name),
+                )
+                .map((s) => ({
                     name: s.name,
-                    option: CategorySkipOption.ShowOverlay
-            })),
+                    option: CategorySkipOption.ShowOverlay,
+                })),
             showAutogeneratedChapters: null,
             autoSkipOnMusicVideos: null,
             skipNonMusicOnlyOnYoutubeMusic: null,
             muteSegments: null,
             fullVideoSegments: null,
             manualSkipOnFullVideo: null,
-            minDuration: null
+            minDuration: null,
         };
         local.skipProfiles = local.skipProfiles;
 
@@ -260,8 +299,8 @@ function migrateOldSyncFormats(config: SBConfig, local: SBStorage) {
         config.barTypes["chapter"].color = "#ffd983";
         config["changeChapterColor"] = true;
         chrome.storage.sync.set({
-            "changeChapterColor": true,
-            "barTypes": config.barTypes
+            changeChapterColor: true,
+            barTypes: config.barTypes,
         });
     }
 
@@ -269,12 +308,18 @@ function migrateOldSyncFormats(config: SBConfig, local: SBStorage) {
         chrome.storage.sync.remove("showZoomToFillError");
     }
 
-    if (config["unsubmittedSegments"] && Object.keys(config["unsubmittedSegments"]).length > 0) {
-        chrome.storage.local.set({
-            unsubmittedSegments: config["unsubmittedSegments"]
-        }, () => {
-            chrome.storage.sync.remove("unsubmittedSegments");
-        });
+    if (
+        config["unsubmittedSegments"] &&
+        Object.keys(config["unsubmittedSegments"]).length > 0
+    ) {
+        chrome.storage.local.set(
+            {
+                unsubmittedSegments: config["unsubmittedSegments"],
+            },
+            () => {
+                chrome.storage.sync.remove("unsubmittedSegments");
+            },
+        );
     }
 
     if (!config["chapterCategoryAdded"]) {
@@ -283,7 +328,7 @@ function migrateOldSyncFormats(config: SBConfig, local: SBStorage) {
         if (!config.categorySelections.some((s) => s.name === "chapter")) {
             config.categorySelections.push({
                 name: "chapter" as Category,
-                option: CategorySkipOption.ShowOverlay
+                option: CategorySkipOption.ShowOverlay,
             });
 
             config.categorySelections = config.categorySelections;
@@ -311,9 +356,10 @@ function migrateOldSyncFormats(config: SBConfig, local: SBStorage) {
     if (!config["autoSkipOnMusicVideosUpdate"]) {
         config["autoSkipOnMusicVideosUpdate"] = true;
         for (const selection of config.categorySelections) {
-            if (selection.name === "music_offtopic"
-                && selection.option === CategorySkipOption.AutoSkip) {
-
+            if (
+                selection.name === "music_offtopic" &&
+                selection.option === CategorySkipOption.AutoSkip
+            ) {
                 config.autoSkipOnMusicVideos = true;
                 break;
             }
@@ -346,8 +392,7 @@ function migrateOldSyncFormats(config: SBConfig, local: SBStorage) {
     const keybinds = ["skipKeybind", "startSponsorKeybind", "submitKeybind"];
     for (let i = keybinds.length - 1; i >= 0; i--) {
         for (let j = 0; j < keybinds.length; j++) {
-            if (i == j)
-                continue;
+            if (i == j) continue;
             if (keybindEquals(config[keybinds[i]], config[keybinds[j]]))
                 config[keybinds[i]] = null;
         }
@@ -362,8 +407,13 @@ function migrateOldSyncFormats(config: SBConfig, local: SBStorage) {
     }
 
     // populate invidiousInstances with new instances if 3p support is **DISABLED**
-    if (!config["supportInvidious"] && config["invidiousInstances"].length < invidiousList.length) {
-        config["invidiousInstances"] = [...new Set([...invidiousList, ...config["invidiousInstances"]])];
+    if (
+        !config["supportInvidious"] &&
+        config["invidiousInstances"].length < invidiousList.length
+    ) {
+        config["invidiousInstances"] = [
+            ...new Set([...invidiousList, ...config["invidiousInstances"]]),
+        ];
     }
 
     if (config["lastIsVipUpdate"]) {
@@ -442,6 +492,19 @@ const syncDefaults = {
     hideSegmentCreationInPopup: false,
     prideTheme: false,
 
+    aiSegmentGenerationEnabled: false,
+    geminiApiKey: "",
+    geminiModel: "gemini-1.5-flash",
+    aiSegmentPrompt:
+        'Analyze this YouTube video transcript with timestamps and identify EXACT segments that should be skipped. Be VERY PRECISE with timing - only mark the specific parts that contain:\n\n1. "interaction" - ONLY explicit requests for engagement:\n   - "like and subscribe" / "smash that like button" / "hit the bell icon"\n   - "leave a comment" / "let me know in the comments"\n   - "follow me on" / "check out my social media"\n   DO NOT mark: general questions to audience, casual mentions\n\n2. "sponsor" - ONLY paid promotional content:\n   - "This video is sponsored by..." / "Thanks to [brand] for sponsoring"\n   - Product placements with discount codes\n   - Affiliate links promotions\n   DO NOT mark: casual product mentions, tools being used\n\n3. "selfpromo" - ONLY self-promotion:\n   - "Check out my merch" / "Support me on Patreon"\n   - "My other channel" / "My course/book"\n   DO NOT mark: channel updates, related video mentions\n\n4. "intro" - ONLY intro sequences (music, logos, animations)\n5. "outro" - ONLY outro sequences (end screens, credits)\n\nCRITICAL RULES:\n- BE CONSERVATIVE: When in doubt, DO NOT mark it\n- Use EXACT timestamps from transcript\n- Mark ONLY the specific seconds where skipable content occurs\n- If request appears multiple times, create separate segments\n- DO NOT include surrounding content\n- Better to miss a segment than mark incorrectly\n\nRespond with ONLY a JSON array:\n[\n  {"segment": [startSeconds, endSeconds], "category": "interaction"},\n  {"segment": [startSeconds, endSeconds], "category": "sponsor"}\n]',
+
+    transcriptButtonSelector:
+        'ytd-video-description-transcript-section-renderer button, button[aria-label*="transcript" i], button[aria-label*="Show transcript" i]',
+    transcriptContainerSelector: "ytd-transcript-segment-list-renderer",
+    transcriptSegmentSelector: "ytd-transcript-segment-renderer",
+    transcriptTimestampSelector: ".segment-timestamp",
+    transcriptTextSelector: "yt-formatted-string.segment-text",
+
     categoryPillColors: {},
 
     /**
@@ -463,129 +526,134 @@ const syncDefaults = {
     downvoteKeybind: { key: "h", shift: true },
     upvoteKeybind: { key: "g", shift: true },
 
-    categorySelections: [{
-        name: "sponsor" as Category,
-        option: CategorySkipOption.AutoSkip
-    }, {
-        name: "poi_highlight" as Category,
-        option: CategorySkipOption.ManualSkip
-    }, {
-        name: "exclusive_access" as Category,
-        option: CategorySkipOption.ShowOverlay
-    }, {
-        name: "chapter" as Category,
-        option: CategorySkipOption.ShowOverlay
-    }],
+    categorySelections: [
+        {
+            name: "sponsor" as Category,
+            option: CategorySkipOption.AutoSkip,
+        },
+        {
+            name: "poi_highlight" as Category,
+            option: CategorySkipOption.ManualSkip,
+        },
+        {
+            name: "exclusive_access" as Category,
+            option: CategorySkipOption.ShowOverlay,
+        },
+        {
+            name: "chapter" as Category,
+            option: CategorySkipOption.ShowOverlay,
+        },
+    ],
 
     payments: {
         licenseKey: null,
         lastCheck: 0,
         lastFreeCheck: 0,
         freeAccess: false,
-        chaptersAllowed: false
+        chaptersAllowed: false,
     },
 
     colorPalette: {
         red: "#780303",
         white: "#ffffff",
-        locked: "#ffc83d"
+        locked: "#ffc83d",
     },
 
     // Preview bar
     barTypes: {
         "preview-chooseACategory": {
             color: "#ffffff",
-            opacity: "0.7"
+            opacity: "0.7",
         },
-        "sponsor": {
+        sponsor: {
             color: "#00d400",
-            opacity: "0.7"
+            opacity: "0.7",
         },
         "preview-sponsor": {
             color: "#007800",
-            opacity: "0.7"
+            opacity: "0.7",
         },
-        "selfpromo": {
+        selfpromo: {
             color: "#ffff00",
-            opacity: "0.7"
+            opacity: "0.7",
         },
         "preview-selfpromo": {
             color: "#bfbf35",
-            opacity: "0.7"
+            opacity: "0.7",
         },
-        "exclusive_access": {
+        exclusive_access: {
             color: "#008a5c",
-            opacity: "0.7"
+            opacity: "0.7",
         },
-        "interaction": {
+        interaction: {
             color: "#cc00ff",
-            opacity: "0.7"
+            opacity: "0.7",
         },
         "preview-interaction": {
             color: "#6c0087",
-            opacity: "0.7"
+            opacity: "0.7",
         },
-        "intro": {
+        intro: {
             color: "#00ffff",
-            opacity: "0.7"
+            opacity: "0.7",
         },
         "preview-intro": {
             color: "#008080",
-            opacity: "0.7"
+            opacity: "0.7",
         },
-        "outro": {
+        outro: {
             color: "#0202ed",
-            opacity: "0.7"
+            opacity: "0.7",
         },
         "preview-outro": {
             color: "#000070",
-            opacity: "0.7"
+            opacity: "0.7",
         },
-        "preview": {
+        preview: {
             color: "#008fd6",
-            opacity: "0.7"
+            opacity: "0.7",
         },
         "preview-preview": {
             color: "#005799",
-            opacity: "0.7"
+            opacity: "0.7",
         },
-        "hook": {
+        hook: {
             color: "#395699",
-            opacity: "0.8"
+            opacity: "0.8",
         },
         "preview-hook": {
             color: "#273963",
-            opacity: "0.7"
+            opacity: "0.7",
         },
-        "music_offtopic": {
+        music_offtopic: {
             color: "#ff9900",
-            opacity: "0.7"
+            opacity: "0.7",
         },
         "preview-music_offtopic": {
             color: "#a6634a",
-            opacity: "0.7"
+            opacity: "0.7",
         },
-        "poi_highlight": {
+        poi_highlight: {
             color: "#ff1684",
-            opacity: "0.7"
+            opacity: "0.7",
         },
         "preview-poi_highlight": {
             color: "#9b044c",
-            opacity: "0.7"
+            opacity: "0.7",
         },
-        "filler": {
+        filler: {
             color: "#7300FF",
-            opacity: "0.9"
+            opacity: "0.9",
         },
         "preview-filler": {
             color: "#2E0066",
-            opacity: "0.7"
+            opacity: "0.7",
         },
-        "chapter": {
+        chapter: {
             color: "#ffd983",
-            opacity: "0"
+            opacity: "0",
         },
-    }
+    },
 };
 
 const localDefaults = {
@@ -598,10 +666,14 @@ const localDefaults = {
 
     channelSkipProfileIDs: {},
     skipProfiles: {},
-    skipProfileTemp: null
+    skipProfileTemp: null,
 };
 
-const Config = new ConfigClass(syncDefaults, localDefaults, migrateOldSyncFormats);
+const Config = new ConfigClass(
+    syncDefaults,
+    localDefaults,
+    migrateOldSyncFormats,
+);
 export default Config;
 
 export function generateDebugDetails(): string {
@@ -611,15 +683,17 @@ export function generateDebugDetails(): string {
             userAgent: navigator.userAgent,
             platform: navigator.platform,
             language: navigator.language,
-            extensionVersion: chrome.runtime.getManifest().version
+            extensionVersion: chrome.runtime.getManifest().version,
         },
-        config: JSON.parse(JSON.stringify(Config.cachedSyncConfig)) // Deep clone config object
+        config: JSON.parse(JSON.stringify(Config.cachedSyncConfig)), // Deep clone config object
     };
 
     // Sanitise sensitive user config values
     delete output.config.userID;
-    output.config.serverAddress = (output.config.serverAddress === CompileConfig.serverAddress)
-        ? "Default server address" : "Custom server address";
+    output.config.serverAddress =
+        output.config.serverAddress === CompileConfig.serverAddress
+            ? "Default server address"
+            : "Custom server address";
     output.config.invidiousInstances = output.config.invidiousInstances.length;
     output.config.skipRules = output.config.skipRules.length;
 
