@@ -1,8 +1,10 @@
 {
     "browser_specific_settings": {
         "gecko": {
-            "id": "sponsorBlockerBETA@ajay.app"
+            "id": "sponsorBlockerBETA@ajay.app",
+            "data_collection_permissions": {
+                "built_in_consent": false
+            }
         }
     }
 }
-  
